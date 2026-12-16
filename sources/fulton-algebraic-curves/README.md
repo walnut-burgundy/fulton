@@ -27,6 +27,6 @@ These suggestions are **not** book-derived numerical cases yet. They require cor
 ## Neighboring shelves
 
 - [ComputerScience: number theory and multiplication benchmark reading](https://github.com/walnut-burgundy/computer-science/tree/how-long%2Bhow-wide/books)
-- [ICK: portable large-multiplication harness](https://github.com/dilapidated-shed/ick/tree/main/benchmarks/bigmul)
-- [Seifert: arithmetic topology and supporting knot theory](https://github.com/isomorphismes/seifert/tree/main/books)
+- [ICK: portable large-multiplication harness](https://github.com/isomorphisms/ick/tree/ick/benchmarks/bigmul)
+- [Seifert: arithmetic topology and supporting knot theory](https://github.com/isomorphismes/seifert/tree/seifert/books)
 - [OpenAI 2026 multiplication paper intake](https://github.com/walnut-burgundy/computer-science/tree/how-long%2Bhow-wide/integer-multiplication/openai-2026)

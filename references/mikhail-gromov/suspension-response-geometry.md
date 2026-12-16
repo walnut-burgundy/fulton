@@ -12,9 +12,9 @@ The [existing reading guide](sign-and-geometric-meaning-of-curvature.md) is the 
 
 [A] [ASE's full Dakota derivation](https://github.com/the-twin-pines/ASE/blob/a4-suspension-steering/notes/dakota-cam-jacobian-curvature.md), inspected source blob `4e0e47d6813db3c4dc5bc1dd68f23f9c98fe9287`, and its [source record](https://github.com/the-twin-pines/ASE/blob/a4-suspension-steering/sources/reviewed/gromov-curvature-suspension.md). [ASE's cross-repository evidence plan](https://github.com/the-twin-pines/ASE/blob/a4-suspension-steering/notes/suspension-response-cross-repository.md) owns the mechanical/measurement boundary.
 
-[E] [Econometrician: identification and uncertainty](https://github.com/bl4ckb4ll/econometrician/blob/main/notes/suspension-response-identification.md).
+[E] [Econometrician: identification and uncertainty](https://github.com/bl4ckb4ll/econometrician/blob/econometrician/notes/suspension-response-identification.md).
 
-[C] [Coxeter: structures, coordinates, and exact claims](https://github.com/isomorphismes/coxeter/blob/main/notes/suspension-response-structure.md).
+[C] [Coxeter: structures, coordinates, and exact claims](https://github.com/walnut-burgundy/coxeter/blob/coxeter/notes/suspension-response-structure.md).
 
 ## 1. What transfers from the paper
 

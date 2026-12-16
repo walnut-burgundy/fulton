@@ -3,7 +3,7 @@ name: Fulton CNC exact acceptance
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [fulton]
 
 permissions:
   contents: read
