@@ -1,0 +1,30 @@
+name: Check nearest-curve geometry
+on:
+  push:
+    paths: &paths
+      - 'references/mikhail-gromov/**'
+      - '.github/workflows/nearest-curve.yml'
+  pull_request:
+    paths: *paths
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: dilapidated-shed/ithon
+          ref: 74ab6d6044b07b76a910978437a34a6b5ac6acda
+          path: _ithon
+          persist-credentials: false
+      - name: Check nearest-curve geometry
+        env:
+          PYTHONOPTIMIZE: "0"
+        run: ./_ithon/ithon references/mikhail-gromov/test_nearest_curve.pi

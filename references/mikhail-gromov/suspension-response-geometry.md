@@ -107,6 +107,20 @@ $$\delta s=\frac{T\cdot\delta z_{star}}{1-r\kappa}.$$
 
 This transfers the normal-offset construction literally into measurement space: curvature, residual side, and uncertainty scale jointly affect how stable a nearest-attainable-setting inference can be. The denominator approaching zero signals loss of local inverse stability, not proof of such a problem on the truck.
 
+### Local projection in Ithon
+
+[nearest_curve.pi](nearest_curve.pi) assumes an interior stationary point on a smooth plane curve parameterized by arc length. Use one metric throughout. Reversing the normal reverses both the signed offset and signed curvature, leaving their product unchanged.
+
+For an inward normal on a circle of radius 4, a point 2 units inward is closer to the starting point than to either neighbor. At 4 units all points tie. At 6 units the starting point is the farthest point. The last case has a nonzero denominator, yet using it for a nearest-point estimate would follow the wrong branch.
+
+- `second_derivative(normal_offset, signed_curvature)` returns the second derivative of half squared distance.
+- `classify(normal_offset, signed_curvature, tolerance)` returns `minimum` above the positive tolerance and `maximum` below its negative. The inclusive band between them returns `singular`. Inside the band the second-order test is inconclusive at the chosen precision.
+- `inverse_sensitivity(tangent_dot_observation_perturbation, normal_offset, signed_curvature, tolerance)` returns the first-order arc-length change for a local minimum. It raises `ZeroDivisionError` inside the band and `ValueError` at a maximum. Other curve segments can have equally close or closer points.
+
+Supply finite floats or integers representable in the host float range. The dimensionless tolerance must be finite and nonnegative. Invalid inputs and nonfinite results raise `ValueError`.
+
+Import `nearest_curve` with this directory on the Ithon module path. Run `ithon references/mikhail-gromov/test_nearest_curve.pi` from the repository root. [The tests](test_nearest_curve.pi) check the [tab-separated reference cases](nearest_curve.tsv), compare distances around a circle and differentiate a radial projection numerically. Each row records the four inputs followed by the expected second derivative, classification and sensitivity or exception name.
+
 ## 7. What remains a proposed application
 
 ASE has not supplied an identified numerical cam response, its Hessians, or a tolerance-band radius. Econometrician's note describes what could identify them and what confounding could prevent it. Synthetic algebra checks cannot establish the mechanism's fitted accuracy or the reliability of an adjustment.

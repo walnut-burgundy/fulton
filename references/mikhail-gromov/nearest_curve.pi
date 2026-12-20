@@ -1,0 +1,60 @@
+"""Local projection onto a smooth unit-speed plane curve at a normal foot.
+
+The input point is z(s) + normal_offset × N(s), with T' = signed_curvature × N.
+The caller supplies an interior stationary point and a consistent metric.
+A strict local minimum does not establish global uniqueness.
+"""
+
+import math
+from builtins import OverflowError, ValueError, ZeroDivisionError
+
+
+def _finite(value ∈ float, name ∈ str) → float:
+    # Foreign callers can bypass static typing, including with a Boolean.
+    if type(value) != float and type(value) != int:
+        raise ValueError(name + " must be a real scalar")
+    try:
+        number ← float(value)
+    except OverflowError:
+        raise ValueError(name + " exceeds the finite float range")
+    finite ∈ bool ← math.isfinite(number)
+    if not finite:
+        raise ValueError(name + " must be finite")
+    return number
+
+
+def second_derivative(normal_offset ∈ float, signed_curvature ∈ float) → float:
+    """Second derivative of half squared distance with respect to arc length."""
+    offset ← _finite(normal_offset, "normal offset")
+    curvature ← _finite(signed_curvature, "signed curvature")
+    return _finite(1.0 - offset × curvature, "second derivative")
+
+
+def _classify(derivative ∈ float, tolerance ∈ float) → str:
+    threshold ← _finite(tolerance, "tolerance")
+    if threshold < 0.0:
+        raise ValueError("tolerance must be nonnegative")
+    if derivative > threshold:
+        return "minimum"
+    if derivative < -threshold:
+        return "maximum"
+    return "singular"
+
+
+def classify(normal_offset ∈ float, signed_curvature ∈ float, tolerance ∈ float) → str:
+    """The singular band includes both endpoints and unresolved near-zero values."""
+    return _classify(second_derivative(normal_offset, signed_curvature), tolerance)
+
+
+def inverse_sensitivity(tangent_dot_observation_perturbation ∈ float,
+                        normal_offset ∈ float, signed_curvature ∈ float,
+                        tolerance ∈ float) → float:
+    """First-order arc-length change on this local minimizing branch."""
+    tangent_change ← _finite(tangent_dot_observation_perturbation, "tangent perturbation")
+    derivative ← second_derivative(normal_offset, signed_curvature)
+    kind ← _classify(derivative, tolerance)
+    if kind == "singular":
+        raise ZeroDivisionError("second derivative is within the singular tolerance")
+    if kind == "maximum":
+        raise ValueError("squared distance has a local maximum at this point")
+    return _finite(tangent_change ÷ derivative, "inverse sensitivity")
