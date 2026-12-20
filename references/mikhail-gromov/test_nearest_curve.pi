@@ -1,0 +1,91 @@
+"""Check the shared examples and independent projection geometry."""
+
+import math
+from builtins import ValueError, ZeroDivisionError
+from pathlib import Path
+import nearest_curve
+
+
+def check_reference_rows() → None:
+    rows ∈ list[str] ← Path(__file__).with_name("nearest_curve.tsv").read_text(encoding="utf-8").splitlines()
+    assert rows[0] == "case_id\ttangent_dot_observation_perturbation\tnormal_offset\tsigned_curvature\ttolerance\tsecond_derivative\tclassification\tinverse_sensitivity"
+    assert len(rows) == 13
+    for row in rows[1:]:
+        fields ∈ list[str] ← row.split("\t")
+        assert len(fields) == 8, row
+        tangent_change ← float(fields[1])
+        offset ← float(fields[2])
+        curvature ← float(fields[3])
+        tolerance ← float(fields[4])
+        derivative ∈ float ← nearest_curve.second_derivative(offset, curvature)
+        classification ∈ str ← nearest_curve.classify(offset, curvature, tolerance)
+        assert derivative == float(fields[5]), row
+        assert classification == fields[6], row
+        try:
+            result ∈ float ← nearest_curve.inverse_sensitivity(tangent_change, offset, curvature, tolerance)
+        except ZeroDivisionError:
+            assert fields[7] == "ZeroDivisionError", row
+        except ValueError:
+            assert fields[7] == "ValueError", row
+        else:
+            assert result == float(fields[7]), row
+
+
+def circle_distance_squared(radius ∈ float, offset ∈ float, angle ∈ float) → float:
+    # Start at (radius, 0), pointing upward, with the normal toward the origin.
+    cosine ∈ float ← math.cos(angle)
+    sine ∈ float ← math.sin(angle)
+    horizontal ← radius × cosine - (radius - offset)
+    vertical ← radius × sine
+    return horizontal × horizontal + vertical × vertical
+
+
+def check_circle() → None:
+    radius ← 4.0
+    for offset in [2.0, 4.0, 6.0]:
+        kind ∈ str ← nearest_curve.classify(offset, 1.0 ÷ radius, 1e-12)
+        for angle in [-0.1, 0.1, 1.0]:
+            distance_squared ← circle_distance_squared(radius, offset, angle)
+            if offset == radius:
+                tie ∈ bool ← math.isclose(distance_squared, offset × offset)
+                assert tie and kind == "singular"
+            elif distance_squared > offset × offset:
+                assert kind == "minimum"
+            else:
+                assert kind == "maximum"
+
+    # At (2, 0), rotate the radial projection of the perturbed observation.
+    # The centered slope in arc length is independent of the distance Hessian.
+    step ← 1e-5
+    right_angle ∈ float ← math.atan2(step, 2.0)
+    left_angle ∈ float ← math.atan2(-step, 2.0)
+    slope ← radius × (right_angle - left_angle) ÷ (2.0 × step)
+    sensitivity ∈ float ← nearest_curve.inverse_sensitivity(1.0, 2.0, 1.0 ÷ radius, 1e-12)
+    agrees ∈ bool ← math.isclose(slope, sensitivity, rel_tol=1e-9)
+    assert agrees
+
+
+def expect_invalid(change ∈ object, offset ∈ object, curvature ∈ object, tolerance ∈ object) → None:
+    try:
+        nearest_curve.inverse_sensitivity(change, offset, curvature, tolerance)
+    except ValueError:
+        return
+    assert False, "expected a ValueError"
+
+
+def check_invalid_inputs() → None:
+    invalid ∈ list[object] ← [float("inf"), float("-inf"), float("nan"), True, "1", 10 ** 400]
+    for value in invalid:
+        expect_invalid(value, 0.0, 0.0, 0.0)
+        expect_invalid(1.0, value, 0.0, 0.0)
+        expect_invalid(1.0, 0.0, value, 0.0)
+        expect_invalid(1.0, 0.0, 0.0, value)
+    expect_invalid(1.0, 0.0, 0.0, -1e-12)
+    expect_invalid(1.0, -1e308, 2.0, 0.0)
+    expect_invalid(1e308, 1.0, 0.5, 0.0)
+
+
+check_reference_rows()
+check_circle()
+check_invalid_inputs()
+print("PASS nearest-curve reference rows, circle geometry, invalid and overflow cases")
