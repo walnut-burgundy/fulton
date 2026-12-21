@@ -33,6 +33,7 @@ Being listed because a work is cited is not the same thing as having directly co
 
 - [Fulton ↔ Eisenbud–Harris](notes/intersection-theory-eisenbud-harris.md) — reciprocal reading map connecting *Intersection Theory* with Eisenbud's *Commutative Algebra*, *The Geometry of Schemes*, and *3264 and All That*.
 - [CNC constraint fibers](notes/cnc-constraint-fibers.md) — doubled arm fiber and reduced AC-head pole, with [source map](sources/fulton-intersection-theory/cnc-source-map.md) and [exact experiments](sources/fulton-intersection-theory/experiments/README.md).
+- [Walnut & Burgundy review](notes/walnut-burgundy-readings-2026-12-15.html) (15 December 2026) connects the doubled elbow to a binary quartic whose two directions coincide. Open the downloaded HTML to move the joint and explore the index of public repositories.
 - [Litt's rods and cutter offsets](notes/cnc-linkage-and-offsets.md) — real obstructions, tolerance inequalities, and local versus global offset failures.
 
 ## Gromov: source guide and application
